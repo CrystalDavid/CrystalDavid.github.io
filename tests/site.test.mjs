@@ -7,7 +7,46 @@ import { gzipSync } from 'node:zlib';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
-const publications = JSON.parse(await readFile(path.join(root, 'src/data/publications.json'), 'utf8'));
+const publications = [
+  {
+    "authors": [
+      "Qianqian Wang",
+      "Yunshan Li",
+      "Dawei Huang",
+      "Wenwu Gong",
+      "Lili Yang"
+    ],
+    "title": "ProME: Prototype-Margin Environments with Repair-Aware Selection for Group-Robust Learning",
+    "coverImage": "prome-framework.webp",
+    "coverAlt": "The two-stage ProME training, classifier-repair and deployment framework from the paper"
+  },
+  {
+    "authors": [
+      "Qianqian Wang",
+      "Dawei Huang",
+      "Hang Fu",
+      "Wenwu Gong",
+      "Yunshan Li",
+      "Lili Yang"
+    ],
+    "title": "GRA-Flow: Gain-Risk Aligned Rectified-Flow Refinement for Task-Free OOD Image Restoration",
+    "coverImage": "gra-flow-correction.webp",
+    "coverAlt": "Figure 2 from GRA-Flow: image-space correction decomposition under low-light and spatial haze, including channel-mean and centered components and pixelwise error changes."
+  },
+  {
+    "authors": [
+      "Qianqian Wang",
+      "Wenwu Gong",
+      "Dawei Huang",
+      "Hang Fu",
+      "Yunshan Li",
+      "Lili Yang"
+    ],
+    "title": "Controlled Residual Transport for Frozen-Backbone All-in-One Image Restoration",
+    "coverImage": "recast-framework.webp",
+    "coverAlt": "Figure 1 from RECAST: residual-transport training, full- and half-resolution inference, scale-consistency fusion and view averaging on a frozen backbone."
+  }
+];
 const home = await readFile(path.join(dist, 'index.html'), 'utf8');
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const documents = ['index.html', '404.html'];
@@ -27,7 +66,8 @@ test('the single-page profile preserves education, publications and section navi
   }
   const numbers = [...home.matchAll(/<span class="nav-number"[^>]*>(\d{2})<\/span>/g)].map(match => match[1]);
   assert.deepEqual(numbers, ['01', '02', '03', '04', '05']);
-  assertResponsiveImage('ppt-agent-welcome.png');
+  assertResponsiveImage('ppt-agent-welcome.webp');
+  assertResponsiveImage('evidence-tracker-workflow.webp');
   assert.equal(publications.length, 3);
   for (const publication of publications) {
     assert.ok(home.includes(escape(publication.title)));
@@ -54,7 +94,8 @@ test('only the homepage and 404 ship, with external research links and no public
   const sitemap = await readFile(path.join(dist, 'sitemap-0.xml'), 'utf8');
   assert.doesNotMatch(sitemap, /\/articles\/|404/);
   assert.match(sitemap, /https:\/\/crystaldavid.github.io\//);
-  assert.ok(publications.every(publication => !('pdf' in publication) && !('status' in publication) && !('notesAvailable' in publication)));
+  const content = await readFile(path.join(root, 'src/content/profile.ts'), 'utf8');
+  assert.doesNotMatch(content, /\b(?:pdf|status|notesAvailable)\s*:/);
   for (const document of documents) {
     const html = await readFile(path.join(dist, document), 'utf8');
     assert.doesNotMatch(html, /\/articles\/|>\s*(Notes|Article|PDF)\s*<\/a>|Submitted to|In preparation for submission|data-copy-code/i);
@@ -93,6 +134,8 @@ test('all local links, images, scripts, fonts, anchor targets and social metadat
     assert.ok(html.includes('name="theme-color" content="#ffffff"'));
     assert.doesNotMatch(html, /prefers-color-scheme/);
   }
+  assert.equal((await readFile(path.join(dist, 'robots.txt'), 'utf8')).trim(),
+    `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap-index.xml', process.env.SITE_URL || 'https://crystaldavid.github.io')}`);
   await access(path.join(dist, 'social.png'));
   await access(path.join(dist, 'sitemap-index.xml'));
   await access(path.join(dist, 'fonts/nunito-license.txt'));

@@ -4,16 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev --host 127.0.0.1",
-    "check": "astro check",
-    "build": "astro build",
-    "preview": "astro preview --host 127.0.0.1",
+    "dev": "astro dev --host 127.0.0.1 --config configs/astro.config.mjs",
+    "check": "astro check --config configs/astro.config.mjs --tsconfig configs/tsconfig.json",
+    "build": "astro build --config configs/astro.config.mjs",
+    "preview": "astro preview --host 127.0.0.1 --config configs/astro.config.mjs",
     "test": "node --test tests/site.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",
     "@unocss/astro": "^66.11.0",
     "astro": "7.4.0",
+    "sharp": "0.35.5",
     "unocss": "66.11.0"
   },
   "devDependencies": {

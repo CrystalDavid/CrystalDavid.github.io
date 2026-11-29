@@ -4,7 +4,7 @@
 
 ## 论文列表
 
-数据位于 `src/data/publications.json`。Publications 展示标题、作者、配图和可用外部链接，栏目名称不代表论文已获录用。
+数据位于 `src/content/profile.ts`。Publications 展示标题、作者、配图和可用外部链接，栏目名称不代表论文已获录用。
 
 | 论文 | 公开入口 |
 | --- | --- |

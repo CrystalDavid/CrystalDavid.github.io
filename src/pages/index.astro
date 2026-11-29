@@ -1,15 +1,13 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { projects } from '../data/site';
-import { publications } from '../data/publications';
-import Authors from '../components/Authors.astro';
+import BaseLayout from '../components/BaseLayout.astro';
+import { about, interests, projects, publications } from '../content/profile';
 import Education from '../components/Education.astro';
 import Thumbnail from '../components/Thumbnail.astro';
 ---
 <BaseLayout>
   <section id="about" class="home-section" data-section aria-labelledby="about-title" tabindex="-1">
     <h2 id="about-title">About Me</h2>
-    <p class="about-copy">I’m David, a student in Data Science and Big Data Technology at Southern University of Science and Technology, Shenzhen. I focus on building AI agents and turning complex workflows into clear, polished and efficient products. I enjoy making tools that reduce repetitive work and help people get things done.</p>
+    <p class="about-copy">{about}</p>
   </section>
   <section id="education" class="home-section" data-section aria-labelledby="education-title" tabindex="-1">
     <h2 id="education-title">Education</h2>
@@ -17,7 +15,7 @@ import Thumbnail from '../components/Thumbnail.astro';
   </section>
   <section id="interests" class="home-section" data-section aria-labelledby="interests-title" tabindex="-1">
     <h2 id="interests-title">Research Interests</h2>
-    <ul class="interest-list" role="list"><li><span>Large Language Models and AI Agents</span></li><li><span>Agent Workflows and Tool Use</span></li><li><span>Group-Robust Learning</span></li></ul>
+    <ul class="interest-list" role="list">{interests.map(interest => <li><span>{interest}</span></li>)}</ul>
   </section>
   <section id="publications" class="home-section" data-section aria-labelledby="publications-title" tabindex="-1">
     <h2 id="publications-title">Publications</h2>
@@ -25,7 +23,7 @@ import Thumbnail from '../components/Thumbnail.astro';
       <div class="publication-image"><Thumbnail src={publication.cover} alt={publication.coverAlt} /></div>
       <div class="publication-copy">
         <h3>{publication.title}</h3>
-        <p class="publication-authors"><Authors authors={publication.authors} /></p>
+        <p class="publication-authors">{publication.authors.map((author, index) => <>{index > 0 && ', '}{author === 'Dawei Huang' ? <strong>{author}</strong> : author}</>)}</p>
         {publication.preprint && <div class="publication-links"><a href={publication.preprint} target="_blank" rel="noopener noreferrer">arXiv</a></div>}
       </div>
     </article>)}
@@ -38,6 +36,62 @@ import Thumbnail from '../components/Thumbnail.astro';
     </article>)}
   </section>
   <script>
-    import '../scripts/site';
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-section-link]'));
+
+    if (sections.length) {
+      let activeId = '';
+      let frame = 0;
+      let anchorOffset = 0;
+      let observer: IntersectionObserver | undefined;
+      let endObserver: IntersectionObserver | undefined;
+
+      const update = () => {
+        frame = 0;
+        // Read only at section boundaries or the page end, not on every scroll frame.
+        let index = sections.length - 1;
+        const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+        if (!atEnd) {
+          while (index > 0 && sections[index].getBoundingClientRect().top > anchorOffset + 1) index--;
+        }
+        const id = sections[index].id;
+        if (id === activeId) return;
+        activeId = id;
+        links.forEach(link => {
+          if (link.dataset.sectionLink === id) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      };
+      const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+      const observeHeadings = () => {
+        observer?.disconnect();
+        endObserver?.disconnect();
+        anchorOffset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        // Extend the observation area below the whole page. A heading's full visibility
+        // then changes only at the top anchor line, including large jumps over sections.
+        observer = new IntersectionObserver(schedule, {
+          rootMargin: `-${anchorOffset + 1}px 0px ${document.documentElement.scrollHeight}px 0px`,
+          threshold: 1,
+        });
+        sections.forEach(section => observer!.observe(section.querySelector('h2')!));
+        // A short final section stops at the page end instead of adding empty scroll space.
+        // Observe its last row at the bottom-padding line to keep the current link accurate.
+        const bottom = parseFloat(getComputedStyle(document.querySelector('main')!).paddingBottom) || 0;
+        endObserver = new IntersectionObserver(schedule, {
+          rootMargin: `0px 0px -${Math.max(0, bottom - 1)}px 0px`,
+          threshold: 1,
+        });
+        endObserver.observe(sections[sections.length - 1].lastElementChild!);
+        schedule();
+      };
+
+      const layoutObserver = new ResizeObserver(observeHeadings);
+      layoutObserver.observe(document.querySelector('.site-shell')!);
+      window.addEventListener('resize', observeHeadings);
+      window.addEventListener('hashchange', schedule);
+      window.addEventListener('pageshow', observeHeadings);
+      document.fonts.ready.then(observeHeadings);
+      observeHeadings();
+    }
   </script>
 </BaseLayout>

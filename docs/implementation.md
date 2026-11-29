@@ -6,19 +6,16 @@
 
 | 位置 | 职责 |
 | --- | --- |
-| `src/pages/index.astro` | About Me、Education、Research Interests、Publications、Projects |
+| `src/pages/index.astro` | About Me、Education、Research Interests、Publications、Projects，及随滚动更新的导航高亮 |
 | `src/pages/404.astro` | 未找到页面及返回首页入口 |
-| `src/layouts/BaseLayout.astro` | 页面框架、元数据、字体预加载和 favicon |
+| `src/components/BaseLayout.astro` | 页面框架、元数据、字体预加载和 favicon |
 | `src/components/Sidebar.astro` | 头像、姓名、Email/GitHub 图标与栏目导航 |
 | `src/components/Education.astro` | 教育时间轴 |
-| `src/components/Thumbnail.astro` | 响应式缩略图与 SVG 展示 |
-| `src/assets/` | 头像和论文／PPT-Agent 原始图片、无损 WebP 校徽及标准 Nunito 字体 |
-| `src/components/Authors.astro` | 作者顺序与本人姓名强调 |
-| `src/data/site.ts` | 个人信息、教育经历、导航和项目资料 |
-| `src/data/publications.json` | 论文标题、署名、配图和 arXiv 地址 |
+| `src/components/Thumbnail.astro` | 论文与项目的响应式缩略图 |
+| `src/assets/images/` | 头像和论文／PPT-Agent 原始图片及无损 WebP 校徽 |
+| `src/content/profile.ts` | 个人信息、教育经历、栏目导航、项目与论文资料 |
 | `src/styles/global.css` | 全站视觉与响应式规则 |
-| `src/scripts/site.ts` | 根据栏目位置更新导航当前项 |
-| `public/` | 字体许可证、图片、图标、分享图和 robots |
+| `src/pages/[...file].ts` | 根据站点域名生成 robots.txt、发布字体许可证，并将两张 WebP 源图输出到固定的 PNG 图标和分享地址 |
 
 构建仅生成首页和 404 两个 HTML 页面，站点地图仅收录首页。数据仅保留当前英文内容。UnoCSS 按需生成 preflight，保留基础 reset；小体积公共样式在构建时内联到 HTML，避免首次渲染等待额外的样式表请求。字体与图片使用独立缓存资源。数值设计规则统一维护在 [视觉规范](typography.md)。
 
@@ -38,22 +35,22 @@ Education 使用时间轴布局，桌面按年份、分隔线、南科大校徽�
 
 ## 字体与资源
 
-字体采用 [Fontsource Nunito](https://fontsource.org/fonts/nunito/use) 的 `@fontsource/nunito` 5.3.0 发布文件：`nunito-latin-400-normal.woff2`、`nunito-latin-700-normal.woff2` 及对应的 Latin Extended 文件。它们均直接保存发行包中的原始字节，不运行字体重写或额外分集处理。许可证来自同一发行包，保存在 `public/fonts/nunito-license.txt`。
+字体采用 [Fontsource Nunito](https://fontsource.org/fonts/nunito/use) 的 `@fontsource/nunito` 5.3.0 发布文件：`nunito-latin-400-normal.woff2`、`nunito-latin-700-normal.woff2` 及对应的 Latin Extended 文件。它们均直接保存发行包中的原始字节，不运行字体重写或额外分集处理。许可证来自同一发行包，保存在 `src/assets/fonts/nunito-license.txt`。
 
-页面高优先级预加载实际使用的两档 Latin 字体；Latin Extended 由标准 unicode-range 按需加载，不预加载。字体与样式引用同一构建资源地址，内容哈希保证字体更新时缓存正确失效。全站共用 `'Nunito', sans-serif`，保留 `font-display: block` 与 `font-synthesis: none`，不使用系统判断、字体度量校准或浏览器专用字体平滑属性。没有额外字体加载脚本、文字图层提升或透明度动画。404 返回箭头使用现有 SVG 图标。视觉规格与加载体积见 [视觉规范](typography.md)。
+页面高优先级预加载实际使用的两档 Latin 字体；Latin Extended 由标准 unicode-range 按需加载，不预加载。字体与样式引用同一构建资源地址，内容哈希保证字体更新时缓存正确失效。保留上游字体原文件及浏览器标准渲染，避免自定义字形提示或改写字体。全站共用 `'Nunito', sans-serif`，保留 `font-display: block` 与 `font-synthesis: none`，不使用系统判断、字体度量校准或浏览器专用字体平滑属性。没有额外字体加载脚本、文字图层提升或透明度动画。404 返回箭头使用现有 SVG 图标。视觉规格与加载体积见 [视觉规范](typography.md)。
 
 | 图片 | 用途 |
 | --- | --- |
-| `src/assets/avatar.png` | CrystalDavid 的 GitHub 头像原图 |
-| `src/assets/sustech-emblem.webp` | 南方科技大学官方校徽的无损 WebP，用于教育经历 |
-| `src/assets/prome-framework.webp` | ProME 两阶段方法框架 |
-| `src/assets/gra-flow-correction.webp` | GRA-Flow 第 10 页图 2 的修正分解 |
-| `src/assets/recast-framework.webp` | RECAST 第 3 页图 1 的方法框架 |
-| `src/assets/ppt-agent-welcome.png` | PPT-Agent 单张真实欢迎界面 |
-| `public/media/evidence-tracker-workflow.svg` | Evidence Tracker 的证据核查与审计流程示意图 |
+| `src/assets/images/avatar.webp` | CrystalDavid 的 GitHub 头像原图 |
+| `src/assets/images/sustech-emblem.webp` | 南方科技大学官方校徽的无损 WebP，用于教育经历 |
+| `src/assets/images/prome-framework.webp` | ProME 两阶段方法框架 |
+| `src/assets/images/gra-flow-correction.webp` | GRA-Flow 第 10 页图 2 的修正分解 |
+| `src/assets/images/recast-framework.webp` | RECAST 第 3 页图 1 的方法框架 |
+| `src/assets/images/ppt-agent-welcome.webp` | PPT-Agent 单张真实欢迎界面 |
+| `src/assets/images/evidence-tracker-workflow.webp` | Evidence Tracker 的证据核查与审计流程示意图 |
 
-Evidence Tracker 图示包含失败状态，是流程说明，不是产品截图或实验结果。全部配图完整显示，不叠加标签。论文与 PPT-Agent 图片通过 Astro Image 在构建时生成响应式 WebP；浏览器按显示宽度及像素密度选择版本，外框尺寸固定，延迟加载不会改变页面布局。头像同样生成响应式 WebP，设置固定尺寸并高优先级加载；头像和缩略图的原始素材保留在源码中。输出宽度与质量参数统一记录在 [视觉规范](typography.md)。页面共享透明蓝色闪电 SVG、PNG 和 ICO；社交分享图为 `public/social.png`。无第三方字体 CDN、追踪器、登录或运行时后端。
+Evidence Tracker 图示包含失败状态，是流程说明，不是产品截图或实验结果。全部配图完整显示，不叠加标签。论文和两个项目的图片通过 Astro Picture 在构建时生成响应式 AVIF 和 WebP，优先提供 AVIF；浏览器按显示宽度及像素密度选择版本，外框尺寸固定，延迟加载不会改变页面布局。头像使用相同的响应式格式，设置固定尺寸并高优先级加载；头像和缩略图的原始素材保留在源码中。输出宽度与质量参数统一记录在 [视觉规范](typography.md)。闪电图标取自 `src/assets/images/favicon.webp`（32×32），分享卡片取自 `src/assets/images/social.webp`（1200×630）。构建时生成 PNG，页面分别通过 favicon 和 Open Graph 声明引用。无第三方字体 CDN、追踪器、登录或运行时后端。
 
 南科大校徽来自[官网学校标识页](https://www.sustech.edu.cn/zh/school_logo.html)的[原始 PNG](https://www.sustech.edu.cn/uploads/logo1.png)。源码以无损 WebP 保存，解码像素、色彩和比例与来源一致，不重绘或改色；构建通过导入地址直接输出带内容哈希的文件，不再次编码。按布局尺寸等比显示。
 
-本地查看、构建和测试命令见 [README](../README.md)。
+本地查看和构建命令见 [README](../README.md)。

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import nunitoRegular from '../assets/fonts/nunito-latin-400-normal.woff2';
 import nunitoBold from '../assets/fonts/nunito-latin-700-normal.woff2';
-import Sidebar from '../components/Sidebar.astro';
+import Sidebar from './Sidebar.astro';
 interface Props { title?: string; description?: string; }
 const { title = 'David — Personal Homepage', description = 'David’s personal homepage. AI agents, data science, research and projects.' } = Astro.props;
 const isHome = Astro.url.pathname === '/';
@@ -20,10 +20,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="icon" href="/favicon-lightning-large-16.png" type="image/png" sizes="16x16" />
     <link rel="icon" href="/favicon-lightning-large-32.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="/favicon-lightning-large.svg" type="image/svg+xml" sizes="any" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

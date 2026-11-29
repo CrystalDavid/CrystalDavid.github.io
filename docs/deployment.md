@@ -8,7 +8,7 @@
 
 发布入口为 [pages.yml](../.github/workflows/pages.yml)，仓库 Pages 的构建来源使用 GitHub Actions。
 
-1. 检查工作区，保留无关修改，并按 [视觉规范](typography.md) 和 [维护规则](../AGENTS.md) 完成修改。
+1. 检查工作区，保留无关修改，并按 [视觉规范](typography.md) 和 [维护约定](../README.md#维护约定) 完成修改。
 2. 提交后普通推送至 `main`。如有远端更新，先整合再推送，不强推覆盖。
 3. 非纯 Markdown 的变更触发自动发布；也可手动运行工作流。纯 Markdown 修改只同步仓库文档，不重复构建网站。
 4. GitHub 使用 Node.js 24 执行 `npm ci`、`npm run check`、`npm run build`、`npm test`，随后仅上传 `dist/`。
@@ -47,7 +47,7 @@ npm run preview
 
 ## 发布配置与文件范围
 
-Astro 的 `site` 和工作流构建变量 `SITE_URL` 使用 `https://crystaldavid.github.io`，部署在域名根路径，不添加仓库名作为 base。更换域名时，同步构建变量、`astro.config.mjs` 默认地址、`public/robots.txt` 和社交分享图中的域名。
+Astro 的 `site` 和工作流构建变量 `SITE_URL` 使用 `https://crystaldavid.github.io`，部署在域名根路径，不添加仓库名作为 base。更换域名时，同步构建变量、`configs/astro.config.mjs` 默认地址 和社交分享图中的域名。
 
 页面源码、包清单与锁文件、Astro/UnoCSS/TypeScript 配置、当前资源与许可证、测试和工作流均属于维护必需文件。测试与开发依赖不进入 Pages 产物。公开内容遵守 [研究资料来源](research-sources.md)；本机路径、CV、凭据和私人源资料不得进入产物。
 
