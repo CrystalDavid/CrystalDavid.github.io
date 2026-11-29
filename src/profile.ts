@@ -1,10 +1,10 @@
-import evidenceTrackerWorkflow from '../assets/images/evidence-tracker-workflow.webp';
-import pptAgentWelcome from '../assets/images/ppt-agent-welcome.webp';
-import sustechEmblem from '../assets/images/sustech-emblem.webp';
+import evidenceTrackerWorkflow from './images/evidence-tracker-workflow.webp';
+import pptAgentWelcome from './images/ppt-agent-welcome.webp';
+import sustechEmblem from './images/sustech-emblem.webp';
 import type { ImageMetadata } from 'astro';
-import promeFramework from '../assets/images/prome-framework.webp';
-import graFlowCorrection from '../assets/images/gra-flow-correction.webp';
-import recastFramework from '../assets/images/recast-framework.webp';
+import promeFramework from './images/prome-framework.webp';
+import graFlowCorrection from './images/gra-flow-correction.webp';
+import recastFramework from './images/recast-framework.webp';
 
 export const profile = {
   email: 'g2811459442@gmail.com',

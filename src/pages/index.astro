@@ -1,10 +1,10 @@
 ---
-import BaseLayout from '../components/BaseLayout.astro';
-import { about, interests, projects, publications } from '../content/profile';
-import Education from '../components/Education.astro';
-import Thumbnail from '../components/Thumbnail.astro';
+import Layout from '../Layout.astro';
+import { about, interests, projects, publications } from '../profile';
+import Education from '../Education.astro';
+import Thumbnail from '../Thumbnail.astro';
 ---
-<BaseLayout>
+<Layout>
   <section id="about" class="home-section" data-section aria-labelledby="about-title" tabindex="-1">
     <h2 id="about-title">About Me</h2>
     <p class="about-copy">{about}</p>
@@ -94,4 +94,4 @@ import Thumbnail from '../components/Thumbnail.astro';
       observeHeadings();
     }
   </script>
-</BaseLayout>
+</Layout>

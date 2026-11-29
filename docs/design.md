@@ -1,12 +1,12 @@
 # 网站视觉规范
 
-本文件是首页及 404 页面字体、颜色、字号、行高、间距和响应式布局的唯一规范。实现位于 `src/styles/global.css`；修改任意一方时同步另一方。入口见 [README](../README.md)。
+本文件是首页字体、颜色、字号、行高、间距和响应式布局的唯一规范。实现位于 `src/global.css`；修改任意一方时同步另一方。入口见 [README](../README.md)。
 
 ## 字体与主题
 
-全站使用本地 Nunito，仅使用 400 和 700 两档字重。About Me 正文、研究兴趣、学位专业、其他作者、项目类别、资源按钮与 404 辅助文字使用 400；姓名、栏目标题、论文/项目标题、学校、本人署名、时间轴年份、全部导航使用 700。切换当前导航项不改变字重，避免文字宽度变化。
+全站使用本地 Nunito，仅使用 400 和 700 两档字重。About Me 正文、研究兴趣、学位专业、其他作者、项目类别、资源按钮使用 400；姓名、栏目标题、论文/项目标题、学校、本人署名、时间轴年份、全部导航使用 700。切换当前导航项不改变字重，避免文字宽度变化。
 
-Nunito 使用 Fontsource `@fontsource/nunito` 5.3.0 发布的 400、700 固定字重 WOFF2 原文件，按标准 Latin 与 Latin Extended 字符范围加载。字体资源保存在 `src/assets/fonts/`，构建生成带内容哈希的地址；许可证保存在 `src/assets/fonts/nunito-license.txt`。首页与 404 当前英文内容只加载两份 Latin 文件，共 32,544 bytes。
+Nunito 使用 Fontsource `@fontsource/nunito` 5.3.0 发布的 400、700 固定字重 WOFF2 原文件，按标准 Latin 与 Latin Extended 字符范围加载。字体资源保存在 `src/fonts/`，构建生成带内容哈希的地址；许可证保存在 `src/fonts/nunito-license.txt`。首页当前英文内容只加载两份 Latin 文件，共 32,544 bytes。
 
 全站共用 `'Nunito', sans-serif` 字体栈，字形绘制由浏览器处理。预加载两份实际使用的 Latin 字体并设置高请求优先级，保留 `font-display: block` 与 `font-synthesis: none`。字体文件保持上游原始字节，不改写轮廓、hint 或栅格化标志；不设置针对正文、导航、年份的后备字体度量参数，也不设置系统专用抗锯齿规则。加载失败时使用浏览器默认 sans-serif，网络极慢时的后备字体切换仍可能造成排版变化。
 
@@ -19,7 +19,7 @@ Nunito 使用 Fontsource `@fontsource/nunito` 5.3.0 发布的 400、700 固定�
 | 色值 | 变量 | 用途 |
 | --- | --- | --- |
 | `#243B53` 蓝黑 | `--ink`；`--body` 引用它 | 姓名、所有标题、正文、学校、年份、作者、学位专业、项目类别、普通导航、资源按钮、社交图标 |
-| `#2867A5` 蓝色 | `--accent` | 当前导航、404 返回链接及其悬停状态、资源按钮和社交图标悬停 |
+| `#2867A5` 蓝色 | `--accent` | 当前导航、资源按钮和社交图标悬停 |
 | `#FFFFFF` | — | Skip to content 键盘焦点文字，仅无障碍入口的例外 |
 
 普通 strong 继承所在文字的颜色，通过字重体现层级。论文/项目标题均为无链接的蓝黑文字；About Me 学校名称不单独设色或加链接。外部文本链接通过 arXiv / Code / Demo 及社交入口访问，项目图片也可打开对应仓库。
@@ -33,14 +33,14 @@ Nunito 使用 Fontsource `@fontsource/nunito` 5.3.0 发布的 400、700 固定�
 | 角色 | 字号 | 行高 | 字重 |
 | --- | --- | --- | --- |
 | arXiv / Code / Demo 资源按钮 | 14px | 24px | 400 |
-| 学位专业、其他作者、项目类别、404 返回链接 | 16px | 28px | 400 |
+| 学位专业、其他作者、项目类别 | 16px | 28px | 400 |
 | 全部导航、时间轴年份、作者中的本人姓名 | 16px | 28px | 700 |
-| About Me、研究兴趣、404 辅助文字、Skip to content | 18px | 32px | 400 |
+| About Me、研究兴趣、Skip to content | 18px | 32px | 400 |
 | 学校名称 | 18px | 32px | 700 |
 | 论文与项目标题 | 18px | 28px | 700 |
 | (Dawei HUANG) | 22px | 28px | 700 |
 | 栏目标题 | 26px | 36px | 700 |
-| David、404 主标题 | 32px | 40px | 700 |
+| David | 32px | 40px | 700 |
 
 字号依次由 `--text-button`、`--text-meta`、`--text-body`、`--text-subheading`、`--text-heading`、`--text-title` 控制。行高使用 `--line-compact: 24px`、`--line-meta: 28px`、`--line-body: 32px`、`--line-heading: 36px`、`--line-title: 40px`，不要为单个组件新增相近倍数或小数档位。
 
@@ -122,7 +122,6 @@ Nunito 使用 Fontsource `@fontsource/nunito` 5.3.0 发布的 400、700 固定�
 
 首页桌面主内容顶部内边距与锚点偏移共用 `--anchor-offset: 76px`。结合 Nunito 标题行框内约 8px 的字形留白，各栏目标题的可见上沿与距窗口顶部 84px 的头像图片对齐。单栏屏幕的锚点偏移为 32px，头像随页面滚动。
 
-404 主内容区顶部内边距为桌面 64px、单栏 32px，使用独立于首页的顶部布局。404 内容区额外向下留 32px；提示行、主标题、说明、返回链接依次间隔 24px。返回链接单独成块，使间距不受行内基线影响。
 
 键盘 Skip to content 入口获得焦点时出现在顶部 16px、左侧 20px，内边距上下 8px / 左右 16px。链接焦点轮廓为 2px、外偏移 4px。页面仅在 html 的 scroll-padding-top 设置 `--anchor-offset`，不叠加栏目 scroll-margin。`--content-bottom` 引用同一个 `--anchor-offset`，使最后一个项目外框下方的留白等于首页 About Me 上方的布局留白。各板块按实际内容高度展开，不设置整屏最小高度。接近页尾的锚点受浏览器实际滚动范围限制，高窗口下以页尾位置为准。
 
@@ -130,11 +129,10 @@ Nunito 使用 Fontsource `@fontsource/nunito` 5.3.0 发布的 400、700 固定�
 
 使用浏览器原生滚动，锚点直接定位，不添加平滑跳转或页面淡入淡出。点击、键盘激活、直接访问 hash 和历史返回均可定位；当前项随实际位置变化。IntersectionObserver 在标题越过定位线或最后一项到达页尾留白线时触发更新，布局或字体就绪后校准观察范围；不在每次滚动时执行页面脚本。滚动到页底时高亮 Projects，向上离开后恢复按栏目边界判断。尊重减少动态效果偏好，无 JavaScript 时导航与内容仍可使用。
 
-论文及项目原图保存在 `src/assets/images/`，构建时生成 192 / 240 / 384 / 480 / 576 / 720px 宽、质量参数 76 的 AVIF 和质量参数 95 的 WebP，通过 srcset 和 sizes 按显示尺寸及像素密度选择。图片保持原比例、完整内容和延迟加载，不改变外框尺寸。
+论文及项目原图保存在 `src/images/`，构建时生成 192 / 240 / 384 / 480 / 576 / 720px 宽、质量参数 76 的 AVIF 和质量参数 95 的 WebP，通过 srcset 和 sizes 按显示尺寸及像素密度选择。图片保持原比例、完整内容和延迟加载，不改变外框尺寸。
 
-头像原图为 `src/assets/images/avatar.webp`，构建时生成 88 / 104 / 176 / 208 / 264 / 312px 宽、质量参数 76 的 AVIF 和质量参数 95 的 WebP，分别覆盖手机和桌面的 1–3 倍像素密度。sizes 对应手机 88px、桌面及平板 104px；保留固定宽高、高优先级立即加载和异步解码。校徽为 `src/assets/images/sustech-emblem.webp`，190×189px、8,338 bytes，使用无损编码并与来源逐像素一致；构建直接输出带内容哈希的原文件，保留色彩和比例。Evidence Tracker 流程图的 WebP 源图以 900×600 保存，使用与其余项目配图相同的响应式输出。
+头像原图为 `src/images/avatar.webp`，构建时生成 88 / 104 / 176 / 208 / 264 / 312px 宽、质量参数 76 的 AVIF 和质量参数 95 的 WebP，分别覆盖手机和桌面的 1–3 倍像素密度。sizes 对应手机 88px、桌面及平板 104px；保留固定宽高、高优先级立即加载和异步解码。校徽为 `src/images/sustech-emblem.webp`，190×189px、8,338 bytes，使用无损编码并与来源逐像素一致；构建直接输出带内容哈希的原文件，保留色彩和比例。Evidence Tracker 流程图的 WebP 源图以 900×600 保存，使用与其余项目配图相同的响应式输出。
 
-404 返回箭头使用内联 SVG，与文字居中对齐，图标 16px、图文间距 8px；404 不加载 JavaScript。
 
 ## 界面核对
 

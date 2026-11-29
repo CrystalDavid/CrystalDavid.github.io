@@ -49,7 +49,7 @@ const publications = [
 ];
 const home = await readFile(path.join(dist, 'index.html'), 'utf8');
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-const documents = ['index.html', '404.html'];
+const site = new URL(process.env.SITE_URL || 'https://crystaldavid.github.io');
 
 test('the single-page profile preserves education, publications and section navigation', () => {
   const headings = [...home.matchAll(/<h2\b[^>]*>([^<]+)<\/h2>/g)].map(match => match[1]);
@@ -86,59 +86,74 @@ function assertResponsiveImage(filename) {
   assert.match(home, new RegExp(`srcset="[^\"]*${stem}[^\"]+240w[^\"]+480w[^\"]+720w`), `${filename}: missing responsive image sizes`);
 }
 
-test('only the homepage and 404 ship, with external research links and no publication status or PDFs', async () => {
+test('the build contains one HTML page and its sitemap lists the homepage', async () => {
   const files = await readdir(dist, { recursive: true });
-  assert.deepEqual(files.filter(file => file.endsWith('.html')).sort(), [...documents].sort());
-  assert.ok(!files.some(file => /(^|[\\/])articles([\\/]|$)|\.pdf$/i.test(file)));
-  await assert.rejects(access(path.join(dist, '.private')), { code: 'ENOENT' });
-  const sitemap = await readFile(path.join(dist, 'sitemap-0.xml'), 'utf8');
-  assert.doesNotMatch(sitemap, /\/articles\/|404/);
-  assert.match(sitemap, /https:\/\/crystaldavid.github.io\//);
-  const content = await readFile(path.join(root, 'src/content/profile.ts'), 'utf8');
-  assert.doesNotMatch(content, /\b(?:pdf|status|notesAvailable)\s*:/);
-  for (const document of documents) {
-    const html = await readFile(path.join(dist, document), 'utf8');
-    assert.doesNotMatch(html, /\/articles\/|>\s*(Notes|Article|PDF)\s*<\/a>|Submitted to|In preparation for submission|data-copy-code/i);
-  }
+  assert.deepEqual(files.filter(file => file.endsWith('.html')), ['index.html']);
+  assert.ok(!files.some(file => file.endsWith('.pdf')));
+  assert.ok(!files.includes('robots.txt'));
+  const sitemapIndex = await readFile(path.join(dist, 'sitemap-index.xml'), 'utf8');
+  const sitemapUrl = new URL(attribute(sitemapIndex, /<loc>([^<]+)<\/loc>/));
+  assert.equal(sitemapUrl.origin, site.origin);
+  const sitemap = await readFile(path.join(dist, sitemapUrl.pathname), 'utf8');
+  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]), [site.href]);
   assert.ok(home.includes('href="https://arxiv.org/abs/2608.13190"'));
+  assert.doesNotMatch(home, /Submitted to|In preparation for submission|href="[^"]*\.pdf/i);
 });
 
-test('all local links, images, scripts, fonts, anchor targets and social metadata resolve', async () => {
-  for (const document of documents) {
-    const html = await readFile(path.join(dist, document), 'utf8');
-    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
-    assert.equal(new Set(ids).size, ids.length, `${document}: duplicate ids`);
-    for (const [, url] of html.matchAll(/(?:href|src)="([^"<>]+)"/g)) {
-      if (!url.startsWith('/') && !url.startsWith('#')) continue;
-      const [pathname, hash] = url.split('#');
-      const destination = !pathname ? path.join(dist, document) : path.join(dist, pathname.replace(/^\//, ''));
-      let file = destination;
-      if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
-      await access(file);
-      if (hash) assert.ok((await readFile(file, 'utf8')).includes(`id="${hash}"`), `${document}: broken anchor ${url}`);
+function attribute(markup, pattern) {
+  const match = markup.match(pattern);
+  assert.ok(match, `Missing markup matching ${pattern}`);
+  return match[1];
+}
+
+test('homepage links, responsive image candidates and anchor targets resolve', async () => {
+  const ids = [...home.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, 'Duplicate IDs');
+  for (const [, href] of home.matchAll(/(?:href|src)="([^"<>]+)"/g)) {
+    const url = new URL(href, site);
+    if (url.origin !== site.origin) continue;
+    if (url.pathname === '/') {
+      if (url.hash) assert.ok(ids.includes(decodeURIComponent(url.hash.slice(1))), href);
+    } else {
+      assert.ok((await stat(path.join(dist, url.pathname))).isFile(), href);
     }
-    for (const [, srcset] of html.matchAll(/srcset="([^"<>]+)"/g)) {
+  }
+  const pictures = [...home.matchAll(/<picture\b[^>]*>([\s\S]*?)<\/picture>/g)];
+  assert.equal(pictures.length, 6, 'Avatar and five thumbnails');
+  for (const [, picture] of pictures) {
+    assert.match(picture, /type="image\/avif"/);
+    assert.match(picture, /<img\b[^>]*src="[^"]+\.webp"/);
+    for (const [, srcset] of picture.matchAll(/srcset="([^"]+)"/g)) {
       for (const candidate of srcset.split(',')) {
-        const url = candidate.trim().split(/\s+/)[0];
-        assert.ok(url.startsWith('/_astro/'), `${document}: unexpected responsive image source ${url}`);
-        await access(path.join(dist, url.slice(1)));
+        const [url] = candidate.trim().split(/\s+/);
+        await access(path.join(dist, url));
       }
     }
-    assert.doesNotMatch(html, /file:\/\/\/|C:\\Code|C:\\Users|localhost|127\.0\.0\.1/);
-    assert.doesNotMatch(html, /href="[^"<>]*\.pdf(?:[?#][^"<>]*)?"/i);
-    assert.ok(html.includes('rel="canonical"'));
-    assert.ok(html.includes('name="description"'));
-    assert.match(html, /<html\b[^>]*\blang="en"/);
-    assert.doesNotMatch(html, /lang-zh|data-lang|data-alt-zh|language-button|<footer\b|©/);
-    assert.ok(html.includes('name="color-scheme" content="light"'));
-    assert.ok(html.includes('name="theme-color" content="#ffffff"'));
-    assert.doesNotMatch(html, /prefers-color-scheme/);
   }
-  assert.equal((await readFile(path.join(dist, 'robots.txt'), 'utf8')).trim(),
-    `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap-index.xml', process.env.SITE_URL || 'https://crystaldavid.github.io')}`);
-  await access(path.join(dist, 'social.png'));
-  await access(path.join(dist, 'sitemap-index.xml'));
-  await access(path.join(dist, 'fonts/nunito-license.txt'));
+  assert.match(home, /<html\b[^>]*lang="en"/);
+  assert.match(home, /name="color-scheme" content="light"/);
+  assert.doesNotMatch(home, /file:\/\/|localhost|127\.0\.0\.1/);
+});
+
+test('the declared favicon, share card and font licenses ship at their generated URLs', async () => {
+  const icon = attribute(home, /<link rel="icon" href="([^"]+)"/);
+  const share = new URL(attribute(home, /property="og:image" content="([^"]+)"/));
+  assert.equal(share.origin, site.origin);
+  for (const [url, width, height] of [[icon, 32, 32], [share.pathname, 1200, 630]]) {
+    const png = await readFile(path.join(dist, url));
+    assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+    assert.equal(png.readUInt32BE(16), width);
+    assert.equal(png.readUInt32BE(20), height);
+  }
+  const fonts = [...home.matchAll(/<link\b[^>]*as="font"[^>]*>/g)];
+  assert.equal(fonts.length, 2);
+  const license = await readFile(path.join(root, 'src/fonts/nunito-license.txt'));
+  for (const [tag] of fonts) {
+    const url = attribute(tag, /data-license="([^"]+)"/);
+    assert.deepEqual(await readFile(path.join(dist, url)), license);
+    const font = await readFile(path.join(dist, attribute(tag, /href="([^"]+)"/)));
+    assert.equal(font.toString('ascii', 0, 4), 'wOF2');
+  }
 });
 
 test('the static site keeps the browser JavaScript small and has no React hydration runtime', async () => {
@@ -154,11 +169,8 @@ test('the static site keeps the browser JavaScript small and has no React hydrat
   }
   // Astro inlines small scripts, so count those too instead of just asset files.
   const inlineScripts = new Set();
-  for (const document of documents) {
-    const html = await readFile(path.join(dist, document), 'utf8');
-    for (const [, attributes, source] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-      if (!attributes.includes('src=') && source.trim()) inlineScripts.add(source);
-    }
+  for (const [, attributes, source] of home.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+    if (!attributes.includes('src=') && source.trim()) inlineScripts.add(source);
   }
   for (const source of inlineScripts) {
     raw += Buffer.byteLength(source);

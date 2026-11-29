@@ -9,25 +9,25 @@
 | 位置 | 用途 |
 | --- | --- |
 | `src/` | 页面、组件、布局、样式和导航交互 |
-| `src/content/profile.ts` | 首页介绍、研究兴趣、教育经历、项目与论文 |
-| `src/assets/fonts/` | Nunito 字体与原版许可证 |
-| `src/assets/images/` | 头像、校徽、论文与项目配图、站点图标和分享图 |
+| `src/profile.ts` | 首页介绍、研究兴趣、教育经历、项目与论文 |
+| `src/fonts/` | Nunito 字体与原版许可证 |
+| `src/images/` | 头像、校徽、论文与项目配图、站点图标和分享图 |
 | `docs/` | 视觉规范、实现说明和研究资料来源 |
 | `package.json`、`package-lock.json` | 项目命令与锁定的依赖版本 |
 | `configs/` | 构建、样式和类型检查配置 |
 
 ## 修改位置
 
-- 个人资料、研究兴趣、教育经历、项目和论文：`src/content/profile.ts`
+- 个人资料、研究兴趣、教育经历、项目和论文：`src/profile.ts`
 - 首页栏目布局与导航高亮：`src/pages/index.astro`
-- 侧栏和栏目导航：`src/components/Sidebar.astro`
-- 教育布局：`src/components/Education.astro`
-- 头像与校徽：`src/assets/images/avatar.webp`、`src/assets/images/sustech-emblem.webp`
-- 论文及项目配图：`src/assets/images/`（含 Evidence Tracker 流程图）
-- 字体、颜色、间距及响应式布局：`src/styles/global.css`
-- 页面元数据、图标和字体预加载：`src/components/BaseLayout.astro`
+- 侧栏和栏目导航：`src/Sidebar.astro`
+- 教育布局：`src/Education.astro`
+- 头像与校徽：`src/images/avatar.webp`、`src/images/sustech-emblem.webp`
+- 论文及项目配图：`src/images/`（含 Evidence Tracker 流程图）
+- 字体、颜色、间距及响应式布局：`src/global.css`
+- 页面元数据、图标和字体预加载：`src/Layout.astro`
 
-首页依次展示 About Me、Education、Research Interests、Publications 和 Projects。构建生成首页与 404，站点地图收录首页。论文保留标题、作者、配图及已有 arXiv 外链，项目提供 Code/Demo。修改研究内容前，核对来源、署名及公开范围。
+首页依次展示 About Me、Education、Research Interests、Publications 和 Projects。构建生成首页及对应的站点地图。论文保留标题、作者、配图及已有 arXiv 外链，项目提供 Code/Demo。修改研究内容前，核对来源、署名及公开范围。
 
 图片源文件统一使用 WebP，闪电图标只维护一张。头像、论文与项目配图由 Astro 在构建时生成响应式 AVIF 和 WebP，浏览器按显示尺寸选择合适的图片，并优先加载 AVIF。校徽使用保留原始像素的无损 WebP。Nunito 使用未经改写的上游固定字重文件，字体与构建图片通过内容哈希地址引用。
 
@@ -47,16 +47,17 @@ npm run dev
 ```powershell
 npm run check
 npm run build
+npm test
 npm run preview
 ```
 
 通过终端显示的 HTTP 地址预览页面，不要直接双击生成的 HTML。
 
-发布流程和回归测试见[部署与验证](docs/deployment.md)。
+发布流程见[部署与验证](docs/deployment.md)。
 
 ## 说明与规范
 
-- [视觉规范](docs/typography.md)：字体、颜色、字号、行高与间距的唯一规范。
+- [视觉规范](docs/design.md)：字体、颜色、字号、行高与间距的唯一规范。
 - [实现说明](docs/implementation.md)：代码结构、页面行为、字体加载及图片用途。
 - [研究资料来源](docs/research-sources.md)：研究依据、论文署名及公开范围。
 
@@ -64,6 +65,6 @@ npm run preview
 
 本目录保存可重新构建的当前网站源码。编辑前核对已有修改，按用途查阅上面三份文档。正文、元数据、替代文本与无障碍标签统一使用英文。更新论文和项目时保留来源、署名、结论和已知限制。
 
-界面修改后核对桌面与手机布局、浅色和深色浏览器偏好下的浅色页面、图片、键盘导航与横向溢出；关闭 JavaScript 后仍可阅读和跳转。视觉数值同步到视觉规范与全局 CSS。代码或配置变更后运行类型检查和构建；仅修改文档时核对事实和本地链接。
+界面修改后核对桌面与手机布局、浅色和深色浏览器偏好下的浅色页面、图片、键盘导航与横向溢出；关闭 JavaScript 后仍可阅读和跳转。视觉数值同步到视觉规范与全局 CSS。代码或配置变更后运行类型检查和构建；构建后运行 `npm test` 验证首页与资源。仅修改文档时核对事实和本地链接。
 
 布局参考 [Weihuang Wen 的主页](https://markwwen.github.io/)；技术参考 [Kyaw 的网站](https://kyswtn.com/)及其[源代码](https://github.com/kyswtn/kyswtn.com)。
