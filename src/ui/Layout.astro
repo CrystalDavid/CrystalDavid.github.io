@@ -1,13 +1,13 @@
 ---
 import { getImage } from 'astro:assets';
-import favicon from './images/favicon.webp';
+import favicon from './icons/favicon.webp';
 import fontLicense from './fonts/nunito-license.txt?url&no-inline';
 import './global.css';
 import nunitoRegular from './fonts/nunito-latin-400-normal.woff2';
 import nunitoBold from './fonts/nunito-latin-700-normal.woff2';
 import Thumbnail from './Thumbnail.astro';
-import avatar from './images/avatar.webp';
-import { profile, navigation } from './profile';
+import avatar from '../data/images/avatar.webp';
+import { profile, navigation } from '../data/profile';
 interface Props { title?: string; description?: string; }
 const { title = 'David — Personal Homepage', description = 'David’s personal homepage. AI agents, data science, research and projects.' } = Astro.props;
 const iconPng = await getImage({ src: favicon, format: 'png' });

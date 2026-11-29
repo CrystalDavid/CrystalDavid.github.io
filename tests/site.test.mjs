@@ -144,7 +144,7 @@ test('the favicon and font licenses ship at their generated URLs', async () => {
   assert.doesNotMatch(home, /property="og:image"|name="twitter:image"|summary_large_image/);
   const fonts = [...home.matchAll(/<link\b[^>]*as="font"[^>]*>/g)];
   assert.equal(fonts.length, 2);
-  const license = await readFile(path.join(root, 'src/fonts/nunito-license.txt'));
+  const license = await readFile(path.join(root, 'src/ui/fonts/nunito-license.txt'));
   for (const [tag] of fonts) {
     const url = attribute(tag, /data-license="([^"]+)"/);
     assert.deepEqual(await readFile(path.join(dist, url)), license);

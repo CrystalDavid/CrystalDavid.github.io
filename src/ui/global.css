@@ -68,8 +68,8 @@ ol { list-style: decimal; padding-left: 32px; }
 /* Each icon has 8px of space inside its hit area on either side. */
 .social-icons { display: flex; justify-content: center; gap: calc(var(--item-gap) - 16px); margin: 32px 0 0; }
 .social-icons a { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--ink); }
-.social-icons .email { --icon: url('./images/email.webp?no-inline'); }
-.social-icons .github { --icon: url('./images/github.webp?no-inline'); }
+.social-icons .email { --icon: url('./icons/email.webp?no-inline'); }
+.social-icons .github { --icon: url('./icons/github.webp?no-inline'); }
 .social-icons a::before {
   content: '';
   width: 24px;

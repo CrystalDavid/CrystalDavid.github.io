@@ -8,23 +8,27 @@
 
 | 位置 | 用途 |
 | --- | --- |
-| `src/` | 页面、组件、布局、样式和导航交互 |
-| `src/profile.ts` | 首页介绍、研究兴趣、教育经历、项目与论文 |
-| `src/fonts/` | Nunito 字体与原版许可证 |
-| `src/images/` | 头像、校徽、论文与项目配图、站点图标 |
+| `src/pages/` | 网页路由、首页栏目和导航交互 |
+| `src/ui/` | 页面布局、侧栏与响应式缩略图组件 |
+| `src/ui/global.css` | 全局样式与响应式布局 |
+| `tests/` | 构建后由 `npm test` 执行的网站回归测试 |
+| `src/data/profile.ts` | 首页介绍、研究兴趣、教育经历、项目与论文 |
+| `src/ui/icons/` | 邮件、GitHub 和站点图标 |
+| `src/ui/fonts/` | Nunito 字体与原版许可证 |
+| `src/data/images/` | 头像、校徽、论文与项目配图 |
 | `docs/` | 视觉规范、实现说明和研究资料来源 |
 | `package.json`、`package-lock.json` | 项目命令与锁定的依赖版本 |
 | `configs/` | 构建、样式和类型检查配置 |
 
 ## 修改位置
 
-- 个人资料、研究兴趣、教育经历、项目和论文：`src/profile.ts`
+- 个人资料、研究兴趣、教育经历、项目和论文：`src/data/profile.ts`
 - 首页栏目布局、教育时间轴与导航高亮：`src/pages/index.astro`
-- 侧栏和栏目导航：`src/Layout.astro`；邮件与 GitHub 图标：`src/images/email.webp`、`src/images/github.webp`
-- 头像与校徽：`src/images/avatar.webp`、`src/images/sustech-emblem.webp`
-- 论文及项目配图：`src/images/`（含 Evidence Tracker 流程图）
-- 字体、颜色、间距及响应式布局：`src/global.css`
-- 页面元数据、图标和字体预加载：`src/Layout.astro`
+- 侧栏和栏目导航：`src/ui/Layout.astro`；邮件与 GitHub 图标：`src/ui/icons/email.webp`、`src/ui/icons/github.webp`
+- 头像与校徽：`src/data/images/avatar.webp`、`src/data/images/sustech-emblem.webp`
+- 论文及项目配图：`src/data/images/`（含 Evidence Tracker 流程图）
+- 字体、颜色、间距及响应式布局：`src/ui/global.css`
+- 页面元数据、图标和字体预加载：`src/ui/Layout.astro`
 
 首页依次展示 About Me、Education、Research Interests、Publications 和 Projects。构建生成首页及对应的站点地图。论文保留标题、作者、配图及已有 arXiv 外链，项目提供 Code/Demo。修改研究内容前，核对来源、署名及公开范围。
 
@@ -52,13 +56,12 @@ npm run preview
 
 通过终端显示的 HTTP 地址预览页面，不要直接双击生成的 HTML。
 
-发布流程见[部署与验证](docs/deployment.md)。
+发布流程见仓库中的[部署与验证](https://github.com/CrystalDavid/CrystalDavid.github.io/blob/main/docs/deployment.md)。
 
 ## 说明与规范
 
 - [视觉规范](docs/design.md)：字体、颜色、字号、行高与间距的唯一规范。
 - [实现说明](docs/implementation.md)：代码结构、页面行为、字体加载及图片用途。
-- [内容来源与公开范围](docs/implementation.md#内容来源与公开范围)：教育信息、研究依据、项目出处及署名。
 
 ## 维护约定
 

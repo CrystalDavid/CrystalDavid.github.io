@@ -1,12 +1,12 @@
 # 网站视觉规范
 
-本文件是首页字体、颜色、字号、行高、间距和响应式布局的唯一规范。实现位于 `src/global.css`；修改任意一方时同步另一方。入口见 [README](../README.md)。
+本文件是首页字体、颜色、字号、行高、间距和响应式布局的唯一规范。实现位于 `src/ui/global.css`；修改任意一方时同步另一方。入口见 [README](../README.md)。
 
 ## 字体与主题
 
 全站使用本地 Nunito，仅使用 400 和 700 两档字重。About Me 正文、研究兴趣、学位专业、其他作者、项目类别、资源按钮使用 400；姓名、栏目标题、论文/项目标题、学校、本人署名、时间轴年份、全部导航使用 700。切换当前导航项不改变字重，避免文字宽度变化。
 
-Nunito 使用 Fontsource `@fontsource/nunito` 5.3.0 发布的 400、700 固定字重 WOFF2 原文件，按标准 Latin 与 Latin Extended 字符范围加载。字体资源保存在 `src/fonts/`，构建生成带内容哈希的地址；许可证保存在 `src/fonts/nunito-license.txt`。首页当前英文内容只加载两份 Latin 文件，共 32,544 bytes。
+Nunito 使用 Fontsource `@fontsource/nunito` 5.3.0 发布的 400、700 固定字重 WOFF2 原文件，按标准 Latin 与 Latin Extended 字符范围加载。字体资源保存在 `src/ui/fonts/`，构建生成带内容哈希的地址；许可证保存在 `src/ui/fonts/nunito-license.txt`。首页当前英文内容只加载两份 Latin 文件，共 32,544 bytes。
 
 全站共用 `'Nunito', sans-serif` 字体栈，字形绘制由浏览器处理。预加载两份实际使用的 Latin 字体并设置高请求优先级，保留 `font-display: block` 与 `font-synthesis: none`。字体文件保持上游原始字节，不改写轮廓、hint 或栅格化标志；不设置针对正文、导航、年份的后备字体度量参数，也不设置系统专用抗锯齿规则。加载失败时使用浏览器默认 sans-serif，网络极慢时的后备字体切换仍可能造成排版变化。
 
@@ -129,9 +129,9 @@ Nunito 使用 Fontsource `@fontsource/nunito` 5.3.0 发布的 400、700 固定�
 
 使用浏览器原生滚动，锚点直接定位，不添加平滑跳转或页面淡入淡出。点击、键盘激活、直接访问 hash 和历史返回均可定位；当前项随实际位置变化。IntersectionObserver 在标题越过定位线或最后一项到达页尾留白线时触发更新，布局或字体就绪后校准观察范围；不在每次滚动时执行页面脚本。滚动到页底时高亮 Projects，向上离开后恢复按栏目边界判断。尊重减少动态效果偏好，无 JavaScript 时导航与内容仍可使用。
 
-论文及项目原图保存在 `src/images/`，构建时生成 192 / 240 / 384 / 480 / 576 / 720px 宽、质量参数 76 的 AVIF 和质量参数 95 的 WebP，通过 srcset 和 sizes 按显示尺寸及像素密度选择。图片保持原比例、完整内容和延迟加载，不改变外框尺寸。
+论文及项目原图保存在 `src/data/images/`，构建时生成 192 / 240 / 384 / 480 / 576 / 720px 宽、质量参数 76 的 AVIF 和质量参数 95 的 WebP，通过 srcset 和 sizes 按显示尺寸及像素密度选择。图片保持原比例、完整内容和延迟加载，不改变外框尺寸。
 
-头像原图为 `src/images/avatar.webp`，构建时生成 88 / 104 / 176 / 208 / 264 / 312px 宽、质量参数 76 的 AVIF 和质量参数 95 的 WebP，分别覆盖手机和桌面的 1–3 倍像素密度。sizes 对应手机 88px、桌面及平板 104px；保留固定宽高、高优先级立即加载和异步解码。校徽为 `src/images/sustech-emblem.webp`，190×189px、8,338 bytes，使用无损编码并与来源逐像素一致；构建直接输出带内容哈希的原文件，保留色彩和比例。Evidence Tracker 流程图的 WebP 源图以 900×600 保存，使用与其余项目配图相同的响应式输出。
+头像原图为 `src/data/images/avatar.webp`，构建时生成 88 / 104 / 176 / 208 / 264 / 312px 宽、质量参数 76 的 AVIF 和质量参数 95 的 WebP，分别覆盖手机和桌面的 1–3 倍像素密度。sizes 对应手机 88px、桌面及平板 104px；保留固定宽高、高优先级立即加载和异步解码。校徽为 `src/data/images/sustech-emblem.webp`，190×189px、8,338 bytes，使用无损编码并与来源逐像素一致；构建直接输出带内容哈希的原文件，保留色彩和比例。Evidence Tracker 流程图的 WebP 源图以 900×600 保存，使用与其余项目配图相同的响应式输出。
 
 
 ## 界面核对
