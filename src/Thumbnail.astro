@@ -2,9 +2,11 @@
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
-interface Props { src: ImageMetadata; alt: string; }
-const { src, alt } = Astro.props;
+interface Props { src: ImageMetadata; alt: string; avatar?: boolean; }
+const { src, alt, avatar = false } = Astro.props;
+const dimensions = avatar
+  ? { width: 104, height: 104, widths: [88, 104, 176, 208, 264, 312], sizes: '(max-width: 520px) 88px, 104px' }
+  : { width: 480, widths: [192, 240, 384, 480, 576, 720], sizes: '(max-width: 520px) 240px, 192px' };
 ---
-<Picture src={src} alt={alt} width={480} widths={[192, 240, 384, 480, 576, 720]}
-  sizes="(max-width: 520px) 240px, 192px" formats={['avif']} fallbackFormat="webp"
-  loading="lazy" decoding="async" />
+<Picture src={src} alt={alt} {...dimensions} formats={['avif']} fallbackFormat="webp"
+  loading={avatar ? 'eager' : 'lazy'} fetchpriority={avatar ? 'high' : undefined} decoding="async" />

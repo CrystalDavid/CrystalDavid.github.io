@@ -11,7 +11,7 @@
 | `src/` | 页面、组件、布局、样式和导航交互 |
 | `src/profile.ts` | 首页介绍、研究兴趣、教育经历、项目与论文 |
 | `src/fonts/` | Nunito 字体与原版许可证 |
-| `src/images/` | 头像、校徽、论文与项目配图、站点图标和分享图 |
+| `src/images/` | 头像、校徽、论文与项目配图、站点图标 |
 | `docs/` | 视觉规范、实现说明和研究资料来源 |
 | `package.json`、`package-lock.json` | 项目命令与锁定的依赖版本 |
 | `configs/` | 构建、样式和类型检查配置 |
@@ -19,9 +19,8 @@
 ## 修改位置
 
 - 个人资料、研究兴趣、教育经历、项目和论文：`src/profile.ts`
-- 首页栏目布局与导航高亮：`src/pages/index.astro`
-- 侧栏和栏目导航：`src/Sidebar.astro`
-- 教育布局：`src/Education.astro`
+- 首页栏目布局、教育时间轴与导航高亮：`src/pages/index.astro`
+- 侧栏和栏目导航：`src/Layout.astro`；邮件与 GitHub 图标：`src/images/email.webp`、`src/images/github.webp`
 - 头像与校徽：`src/images/avatar.webp`、`src/images/sustech-emblem.webp`
 - 论文及项目配图：`src/images/`（含 Evidence Tracker 流程图）
 - 字体、颜色、间距及响应式布局：`src/global.css`
@@ -59,11 +58,11 @@ npm run preview
 
 - [视觉规范](docs/design.md)：字体、颜色、字号、行高与间距的唯一规范。
 - [实现说明](docs/implementation.md)：代码结构、页面行为、字体加载及图片用途。
-- [研究资料来源](docs/research-sources.md)：研究依据、论文署名及公开范围。
+- [内容来源与公开范围](docs/implementation.md#内容来源与公开范围)：教育信息、研究依据、项目出处及署名。
 
 ## 维护约定
 
-本目录保存可重新构建的当前网站源码。编辑前核对已有修改，按用途查阅上面三份文档。正文、元数据、替代文本与无障碍标签统一使用英文。更新论文和项目时保留来源、署名、结论和已知限制。
+本目录保存可重新构建的当前网站源码。编辑前核对已有修改，按用途查阅上面的视觉规范和实现说明。正文、元数据、替代文本与无障碍标签统一使用英文。更新论文和项目时保留来源、署名、结论和已知限制。
 
 界面修改后核对桌面与手机布局、浅色和深色浏览器偏好下的浅色页面、图片、键盘导航与横向溢出；关闭 JavaScript 后仍可阅读和跳转。视觉数值同步到视觉规范与全局 CSS。代码或配置变更后运行类型检查和构建；构建后运行 `npm test` 验证首页与资源。仅修改文档时核对事实和本地链接。
 

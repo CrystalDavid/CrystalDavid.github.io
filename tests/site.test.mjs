@@ -135,16 +135,13 @@ test('homepage links, responsive image candidates and anchor targets resolve', a
   assert.doesNotMatch(home, /file:\/\/|localhost|127\.0\.0\.1/);
 });
 
-test('the declared favicon, share card and font licenses ship at their generated URLs', async () => {
+test('the favicon and font licenses ship at their generated URLs', async () => {
   const icon = attribute(home, /<link rel="icon" href="([^"]+)"/);
-  const share = new URL(attribute(home, /property="og:image" content="([^"]+)"/));
-  assert.equal(share.origin, site.origin);
-  for (const [url, width, height] of [[icon, 32, 32], [share.pathname, 1200, 630]]) {
-    const png = await readFile(path.join(dist, url));
-    assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
-    assert.equal(png.readUInt32BE(16), width);
-    assert.equal(png.readUInt32BE(20), height);
-  }
+  const png = await readFile(path.join(dist, icon));
+  assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(png.readUInt32BE(16), 32);
+  assert.equal(png.readUInt32BE(20), 32);
+  assert.doesNotMatch(home, /property="og:image"|name="twitter:image"|summary_large_image/);
   const fonts = [...home.matchAll(/<link\b[^>]*as="font"[^>]*>/g)];
   assert.equal(fonts.length, 2);
   const license = await readFile(path.join(root, 'src/fonts/nunito-license.txt'));

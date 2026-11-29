@@ -1,18 +1,16 @@
 ---
 import { getImage } from 'astro:assets';
 import favicon from './images/favicon.webp';
-import shareCard from './images/share-card.webp';
 import fontLicense from './fonts/nunito-license.txt?url&no-inline';
 import './global.css';
 import nunitoRegular from './fonts/nunito-latin-400-normal.woff2';
 import nunitoBold from './fonts/nunito-latin-700-normal.woff2';
-import Sidebar from './Sidebar.astro';
+import Thumbnail from './Thumbnail.astro';
+import avatar from './images/avatar.webp';
+import { profile, navigation } from './profile';
 interface Props { title?: string; description?: string; }
 const { title = 'David — Personal Homepage', description = 'David’s personal homepage. AI agents, data science, research and projects.' } = Astro.props;
-const [iconPng, sharePng] = await Promise.all([
-  getImage({ src: favicon, format: 'png' }),
-  getImage({ src: shareCard, format: 'png' }),
-]);
+const iconPng = await getImage({ src: favicon, format: 'png' });
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -32,15 +30,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(sharePng.src, Astro.site)} />
-    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={nunitoRegular} data-license={fontLicense} as="font" type="font/woff2" crossorigin fetchpriority="high" />
     <link rel="preload" href={nunitoBold} data-license={fontLicense} as="font" type="font/woff2" crossorigin fetchpriority="high" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="site-shell">
-      <Sidebar />
+      <aside class="sidebar">
+        <div>
+          <a class="profile-avatar" href="/" aria-label="David home"><Thumbnail src={avatar} alt="David’s GitHub avatar" avatar /></a>
+          <h1 class="profile-name"><a href="/">David<span class="profile-handle">(Dawei HUANG)</span></a></h1>
+          <div class="social-icons">
+            <a class="email" href={`mailto:${profile.email}`} aria-label="Email" title="Email"></a>
+            <a class="github" href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"></a>
+          </div>
+        </div>
+        <nav class="section-nav" aria-label="Page sections">
+          {navigation.map((item, index) => <a href={`#${item.id}`} data-section-link={item.id} class="nav-link"><span class="nav-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span>{item.label}</span></a>)}
+        </nav>
+      </aside>
       <main id="main" class="main-content" tabindex="-1">
         <slot />
       </main>

@@ -1,7 +1,6 @@
 ---
 import Layout from '../Layout.astro';
-import { about, interests, projects, publications } from '../profile';
-import Education from '../Education.astro';
+import { about, education, interests, projects, publications } from '../profile';
 import Thumbnail from '../Thumbnail.astro';
 ---
 <Layout>
@@ -11,7 +10,15 @@ import Thumbnail from '../Thumbnail.astro';
   </section>
   <section id="education" class="home-section" data-section aria-labelledby="education-title" tabindex="-1">
     <h2 id="education-title">Education</h2>
-    <Education />
+    <div class="education-timeline">
+      <p class="education-years">{education.period}</p>
+      <span class="education-divider" aria-hidden="true"></span>
+      <img class="education-emblem" src={education.emblem} alt={`${education.school} emblem`} width="190" height="190" decoding="async" />
+      <div class="education-details">
+        <p class="education-school"><strong>{education.school}</strong></p>
+        <p class="education-degree">{education.degree} in {education.major}</p>
+      </div>
+    </div>
   </section>
   <section id="interests" class="home-section" data-section aria-labelledby="interests-title" tabindex="-1">
     <h2 id="interests-title">Research Interests</h2>

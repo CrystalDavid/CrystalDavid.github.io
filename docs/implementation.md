@@ -7,10 +7,8 @@
 | 位置 | 职责 |
 | --- | --- |
 | `src/pages/index.astro` | About Me、Education、Research Interests、Publications、Projects，及随滚动更新的导航高亮 |
-| `src/Layout.astro` | 页面框架、元数据、字体预加载和 favicon |
-| `src/Sidebar.astro` | 头像、姓名、Email/GitHub 图标与栏目导航 |
-| `src/Education.astro` | 教育时间轴 |
-| `src/Thumbnail.astro` | 论文与项目的响应式缩略图 |
+| `src/Layout.astro` | 页面框架、元数据、侧栏头像、联系方式与栏目导航 |
+| `src/Thumbnail.astro` | 头像及论文、项目缩略图的响应式尺寸与加载优先级 |
 | `src/images/` | 头像和论文／PPT-Agent 原始图片及无损 WebP 校徽 |
 | `src/profile.ts` | 个人信息、教育经历、栏目导航、项目与论文资料 |
 | `src/global.css` | 全站视觉与响应式规则 |
@@ -21,7 +19,7 @@
 
 桌面为左侧 sticky 个人资料和导航、右侧原生滚动内容；小屏幕导航在个人信息下方自然换行。导航顺序与正文一致，使用 `#about`、`#education`、`#interests`、`#publications`、`#projects`。
 
-Education 使用时间轴布局，桌面按年份、分隔线、南科大校徽、学校及学位专业排列。学校全称 Southern University of Science and Technology 与完整学位专业 Bachelor’s degree in Data Science and Big Data Technology 均直接显示。学位名称始终保持单行，桌面可向右侧留白延伸，窄屏只在学位行内横向滚动；手机将年份独立放在上方。侧栏使用编号导航，当前项高亮。栏目在滚动范围允许时对齐桌面头像上沿或单栏顶部留白；页尾留白与 About Me 上方的布局留白相同。板块保持实际内容高度，接近页尾的锚点遵循浏览器的滚动范围限制。样式及尺寸见 [视觉规范](design.md)。
+首页的 Education 区块从 `src/profile.ts` 读取资料，使用时间轴布局，桌面按年份、分隔线、南科大校徽、学校及学位专业排列。学校全称 Southern University of Science and Technology 与完整学位专业 Bachelor’s degree in Data Science and Big Data Technology 均直接显示。学位名称始终保持单行，桌面可向右侧留白延伸，窄屏只在学位行内横向滚动；手机将年份独立放在上方。侧栏使用编号导航，当前项高亮。栏目在滚动范围允许时对齐桌面头像上沿或单栏顶部留白；页尾留白与 About Me 上方的布局留白相同。板块保持实际内容高度，接近页尾的锚点遵循浏览器的滚动范围限制。样式及尺寸见 [视觉规范](design.md)。
 
 论文只展示标题、作者、配图及可用外链；项目展示单张配图、名称、类别和 Code/Demo 链接。所有论文及项目标题均为无链接的蓝黑色文字；ProME 通过 arXiv 按钮访问外部预印本页，项目图片及 Code 按钮指向 GitHub。About Me 中的学校名称为普通正文，不带链接。侧栏导航保持加粗，About Me 正文和研究兴趣使用普通字重。作者名单在自身区域横向滚动。
 
@@ -47,8 +45,32 @@ Education 使用时间轴布局，桌面按年份、分隔线、南科大校徽�
 | `src/images/ppt-agent-welcome.webp` | PPT-Agent 单张真实欢迎界面 |
 | `src/images/evidence-tracker-workflow.webp` | Evidence Tracker 的证据核查与审计流程示意图 |
 
-Evidence Tracker 图示包含失败状态，是流程说明，不是产品截图或实验结果。全部配图完整显示，不叠加标签。论文和两个项目的图片通过 Astro Picture 在构建时生成响应式 AVIF 和 WebP，优先提供 AVIF；浏览器按显示宽度及像素密度选择版本，外框尺寸固定，延迟加载不会改变页面布局。头像使用相同的响应式格式，设置固定尺寸并高优先级加载；头像和缩略图的原始素材保留在源码中。输出宽度与质量参数统一记录在 [视觉规范](design.md)。闪电图标取自 `src/images/favicon.webp`（32×32），分享卡片取自 `src/images/share-card.webp`（1200×630）。Astro 生成带内容哈希的 PNG，页面分别通过 favicon 和 Open Graph 声明引用。字体预加载标签的 data-license 属性指向随站点发布的 Nunito 许可证。无第三方字体 CDN、追踪器、登录或运行时后端。
+Evidence Tracker 图示包含失败状态，是流程说明，不是产品截图或实验结果。全部配图完整显示，不叠加标签。论文和两个项目的图片通过 Astro Picture 在构建时生成响应式 AVIF 和 WebP，优先提供 AVIF；浏览器按显示宽度及像素密度选择版本，外框尺寸固定，延迟加载不会改变页面布局。头像使用相同的响应式格式，设置固定尺寸并高优先级加载；头像和缩略图的原始素材保留在源码中。输出宽度与质量参数统一记录在 [视觉规范](design.md)。浏览器标签页的闪电图标取自 `src/images/favicon.webp`（32×32），由 Astro 生成 PNG。字体预加载标签的 data-license 属性指向随站点发布的 Nunito 许可证。无第三方字体 CDN、追踪器、登录或运行时后端。
 
 南科大校徽来自[官网学校标识页](https://www.sustech.edu.cn/zh/school_logo.html)的[原始 PNG](https://www.sustech.edu.cn/uploads/logo1.png)。源码以无损 WebP 保存，解码像素、色彩和比例与来源一致，不重绘或改色；构建通过导入地址直接输出带内容哈希的文件，不再次编码。按布局尺寸等比显示。
 
 本地查看和构建命令见 [README](../README.md)。
+
+## 内容来源与公开范围
+
+论文标题、作者顺序和展示图片依据作者提供的论文原件。论文原件和 CV 是只读参考资料；CV 不属于公开网站资源。教育信息依据作者提供的南方科技大学本科、数据科学与大数据技术专业、2023 - 2027 就读年份。Education 展示学校全称及完整学位专业名称。
+
+### 论文列表
+
+数据位于 `src/profile.ts`。Publications 展示标题、作者、配图和可用外部链接，栏目名称不代表论文已获录用。
+
+| 论文 | 公开入口 |
+| --- | --- |
+| ProME | [arXiv:2608.13190](https://arxiv.org/abs/2608.13190) |
+| GRA-Flow | 标题、作者与配图 |
+| RECAST | 标题、作者与配图 |
+
+署名按论文原顺序展示，Dawei Huang 在 ProME、GRA-Flow、RECAST 中分别为第三、第二、第三作者。RECAST 的正式标题为 *Controlled Residual Transport for Frozen-Backbone All-in-One Image Restoration*。
+
+本站不展示投稿状态，不托管论文 PDF 或文章详情。论文原文通过已有外部链接访问；扩大公开范围须有作者明确要求，并核对新依据。不能添加未经确认的录用结果、履历、独立贡献或代码地址。
+
+### 项目与图片
+
+PPT-Agent 信息依据 [PPT-Agent](https://github.com/CrystalDavid/PPT-Agent) 项目资料，Evidence Tracker 信息依据 [OpenClaw Evidence Tracker](https://github.com/CrystalDavid/OpenClaw-Evidence-Tracker) 项目资料。Code 指向对应仓库，Demo 使用作者提供的演示地址。
+
+配图用途见上文“字体与资源”。个人经历及研究信息更新需要对应的新依据。
